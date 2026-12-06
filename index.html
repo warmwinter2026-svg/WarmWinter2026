@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Many Hands, One Warm Winter</title>
-<meta name="description" content="A circle of friends bringing warmth to neighbors in Vancouver, WA." />
+<title>Seed of Hope</title>
+<meta name="description" content="A circle of friends bringing warmth to neighbors in need." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -124,6 +124,10 @@
   .s-needed { background: var(--ember-soft); color: var(--ember); }
   .s-claimed, .s-delivered { background: var(--moss-soft); color: var(--moss); }
   .need h4 { margin: 0; font-size: 18px; font-family: "Fraunces", serif; }
+  .need.removed { background: transparent; border-style: dashed; }
+  .need.removed h4, .need.removed > p:not(.why) { text-decoration: line-through; color: var(--muted); }
+  .need .why { font-size: 13px; color: var(--ink); background: var(--ember-soft); border-radius: 10px; padding: 8px 10px; margin: 4px 0 0; flex: 0; }
+  .need .why b { color: var(--ember); }
   .need p { margin: 0; font-size: 14px; color: var(--muted); flex: 1; }
   .need .bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
   .price { font-weight: 700; font-size: 18px; }
@@ -136,6 +140,30 @@
   .cover-cta .play:after { left: 31px; top: 24px; border-width: 14px; border-left-width: 22px; }
   .cover-cta strong { font-family: "Fraunces", serif; font-size: 24px; }
   .cover-cta small { opacity: .85; }
+
+  /* Our journey */
+  .journey { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .journey .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px; box-shadow: var(--shadow); }
+  .journey h4 { font-family: "Fraunces", serif; font-size: 22px; margin: 0 0 10px; }
+  .journey p { margin: 0 0 10px; }
+  .journey p:last-child { margin-bottom: 0; }
+  .journey .belief { border-left: 3px solid var(--gold); }
+  .journey .why-name { grid-column: 1 / -1; background: var(--moss-soft); border-color: transparent; }
+  .journey .why-name h4 { color: var(--moss); }
+  .journey .belief em { font-family: "Fraunces", serif; font-size: 19px; color: var(--ember); font-style: italic; }
+  @media (max-width: 760px) { .journey { grid-template-columns: 1fr; } }
+
+  /* Goals roadmap */
+  .road { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: g; }
+  .road li { counter-increment: g; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; position: relative; }
+  .road li:before { content: counter(g); display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--line); color: var(--ink); font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+  .road li.now { border-color: var(--gold); box-shadow: var(--shadow); }
+  .road li.now:before { background: var(--gold); color: #fff; }
+  .road li.done:before { content: "\2713"; background: var(--moss); color: #fff; }
+  .road h4 { margin: 0 0 4px; font-family: "Fraunces", serif; font-size: 18px; }
+  .road p { margin: 0; font-size: 14px; color: var(--muted); }
+  .road .tag { position: absolute; top: 18px; right: 16px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gold); }
+  @media (max-width: 760px) { .road { grid-template-columns: 1fr; } }
 
   /* How to help */
   .help { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 28px; box-shadow: var(--shadow); }
@@ -182,7 +210,7 @@
     <div class="wrap">
       <div class="brand"><div class="hands"><span></span><span></span><span></span><span></span></div><span id="siteName"></span></div>
       <h1 id="tagline"></h1>
-      <p>Each item on this page is one small piece of a shared gift. Pick one, and together we make the whole.</p>
+      <p id="lede">Follow the journey, one step at a time, from a torn tent toward a new start.</p>
       <div class="picker" id="picker"></div>
     </div>
   </header>
@@ -191,75 +219,7 @@
 
   <footer class="wrap" id="footer"></footer>
 
-<script>
-/* =====================================================================
-   CAMPAIGN DATA — the only file you need to edit.
-   ---------------------------------------------------------------------
-   • To change the person's name, photo or video: edit the fields below.
-   • To add a new person later: copy the whole { ... } block for Steven,
-     paste it after it (separated by a comma), and change the details.
-     The page builds a new profile for them automatically.
-   ===================================================================== */
-
-const SITE = {
-  title: "Many Hands, One Warm Winter",
-  tagline: "A circle of friends bringing warmth to our neighbors in Vancouver, WA.",
-  organizer: "Dimpy",
-  // Link to the shared Google Doc where friends claim items
-  googleDocLink: "", // e.g. "https://docs.google.com/document/d/....."
-};
-
-const PEOPLE = [
-  {
-    id: "steven",
-    name: "Steven",
-    area: "Vancouver, WA",
-    campaignStarted: "2026-12-01",    // YYYY-MM-DD
-    photo: "images/steven.jpg",       // put the photo in the images folder
-    // Paste the full YouTube link (unlisted is fine) or just the video ID
-    youtube: "https://www.youtube.com/watch?v=bpmaYeV0R9Q",
-    household: ["Steven", "His girlfriend", "Ruby 🐾", "Scooby 🐾"],
-    intro:
-      "Steven lives in a tent with his girlfriend and their two dogs, Ruby and Scooby. When we " +
-      "met, he was looking at his torn, broken tent, trying to figure out how to fix it. I asked " +
-      "if it would get fixed. He said, “Let’s hope.” Steven knows auto care and car repairs, " +
-      "but without a driver’s license, finding a job is hard. He asked for only two things: a " +
-      "tent and a mattress that keeps them off the ground. Seeing how they live through the " +
-      "cold, we have added a few more essentials for winter.",
-    quote: "Let’s hope.",
-
-    // status: "needed" | "claimed" | "delivered"
-    needs: [
-      { item: "Tent", type: "Shelter", detail: "4-season hot tent, 3000 mm waterproof. Room for two people and two dogs.", price: 125.96, status: "claimed", link: "https://www.temu.com/3000mm-hot-tent-featuring-a-stove-jack--ideal-for-camping-hiking-backpacking-and-bushcraft-activities-g-601105767894576.html" },
-      { item: "Ground mat", type: "Bedding", detail: "200 x 200 cm aluminum foil foam mat. Blocks cold and moisture from the ground.", price: 9.48, status: "needed", link: "https://www.temu.com/1pc-extra-large-camping-mat-200-0-x-200-0-cm-aluminum-foil--picnic-mat-foldable-moisture-proof-outdoor-ground-mat-suitable-for-camping-beach-fishing--picnics-non-food-direct-contact-g-607422072621242.html" },
-      { item: "Mattress", type: "Bedding", detail: "Foldable foam floor mattress, 80 x 54 in, fits two. Keeps them off the cold ground.", price: 68.06, status: "needed", link: "https://www.temu.com/--floor-mattress-foldable-portable-floor-mattress-for-guest-bedding-rv-travel-and-everyday-floor-lounging---g-601099601406641.html" },
-      { item: "Sleeping bag", type: "Bedding", detail: "Double cold-weather sleeping bag for two.", price: 34.82, status: "needed", link: "https://www.temu.com/2-person-double-sleeping-bag-with-pillow-suitable-for-backpacking-hiking-cold-weather-camping-lightweight-portable-compact-warm-thermoregulation-for--synthetic-for--suitable-for-cold-weather-use-g-606096135656372.html" },
-      { item: "Thermal socks (men)", type: "Clothing", detail: "Extra-thick velvet thermal socks, 3 pairs. Size Large.", price: 11.32, status: "needed", link: "https://www.temu.com/3-pairs-olive-green-velvet-velvet-socks-ultra-thick-warm-sailor-shoe-insoles--socks-g-606992273892449.html" },
-      { item: "Thermal socks (women)", type: "Clothing", detail: "Extra-thick velvet thermal socks, 3 pairs. Size Medium.", price: 11.32, status: "needed", link: "https://www.temu.com/3-pairs-olive-green-velvet-velvet-socks-ultra-thick-warm-sailor-shoe-insoles--socks-g-606992273892449.html" },
-      { item: "Winter hat (black)", type: "Clothing", detail: "Thick hat with ear protection, adult size.", price: 15.98, status: "needed", link: "https://www.temu.com/new-winter--versatile-imitation--thickened-warm-ear-protection-hat-cold-proof-outdoor-ear-protection-hat-g-601104924149030.html" },
-      { item: "Winter hat (brown)", type: "Clothing", detail: "Thick hat with ear protection, adult size. Select Brown.", price: 11.24, status: "needed", link: "https://www.temu.com/new-winter--versatile-imitation--thickened-warm-ear-protection-hat-cold-proof-outdoor-ear-protection-hat-g-601104924149030.html" },
-      { item: "Women's winter coat", type: "Clothing", detail: "Knee-length, fleece-lined, windproof hooded coat. Size Large.", price: 29.99, status: "needed", link: "https://www.temu.com/women-s-autumn-and-winter-reversible-long-hooded-coat-thickened-and-warm-loose-fitting-knee-length-reversible-with-zipper-and-a-fleece-lined-long-coat-hooded-windproof-warm-and-knee-length-g-607510052323952.html" },
-      { item: "Men's winter jacket", type: "Clothing", detail: "Fleece-lined hooded parka, windproof. Coffee, size Medium.", price: 36.07, status: "needed", link: "https://www.temu.com/2026-new-mens-winter-thick-warm-hooded-long-coat-fleece-lined-padded-jacket-full-zip-windproof-parka-casual-fashion-cold-weather-outerwear-g-607029418635231.html" },
-      { item: "Dog bed", type: "For the dogs", detail: "Orthopedic bed, 36 x 33 in, for Ruby and Scooby to share. Size Large.", price: 31.42, status: "needed", link: "https://www.temu.com/calming-orthopedic-extra-large-dog-bed-for-small-medium-large-dogs-with-removable-washable-cover-supportive-egg-crate-foam-pet-sofa--and-non-slip-base-dark-grey-g-606923151776810.html" },
-      { item: "Thermal gloves (men)", type: "Clothing", detail: "Touchscreen thermal lined gloves. Size Large.", price: 4.00, status: "needed", link: "https://www.temu.com/winter-touchscreen-lined-thermal-gloves--cold-weather-gear-unisex-design-suitable-for-outdoor-cycling-fishing-and-running-universal-holiday-gift-for-halloween-christmas-and-new-year-fishing-gear-outdoor-activities-g-606634583624845.html" },
-      { item: "Thermal gloves (women)", type: "Clothing", detail: "Touchscreen thermal lined gloves. Size Medium.", price: 3.67, status: "needed", link: "https://www.temu.com/winter-touchscreen-lined-thermal-gloves--cold-weather-gear-unisex-design-suitable-for-outdoor-cycling-fishing-and-running-universal-holiday-gift-for-halloween-christmas-and-new-year-fishing-gear-outdoor-activities-g-606634583624845.html" },
-      { item: "Snow boots (men)", type: "Footwear", detail: "Waterproof rain and snow boots. US size 10.", price: 17.30, status: "needed", link: "https://www.temu.com/mens-rain-boots-snow-boots-unisex-waterproof-boots-outdoor-footwear-casual-sports-shoes-for-hiking-camping-gardening-daily-holiday-gifts-winter-wear-wear-resistant-soles-g-607277218117528.html" },
-      { item: "Winter boots (women)", type: "Footwear", detail: "Mid-calf boots with warm lining. Black, US size 8.", price: 20.77, status: "needed", link: "https://www.temu.com/womens-fashion--calf-winter-boots-elegant-trim-snow-boots-soft-warm-lined-casual-footwear-lightweight-comfortable-cold-weather-shoes-for-dresses-jeans-leggings--and-daily-outfits-g-607642659478972.html" },
-    ],
-
-    // Newest first. Add a new line here whenever something happens.
-    updates: [
-      { date: "2026-12-01", title: "Steven’s video is up", text: "Our conversation is now on this page. Watch it to hear Steven in his own words." },
-      { date: "2026-12-01", title: "I went back", text: "Later the same day I visited again. Steven said, “I was wondering if she’d come back.” He told me about his car repair skills and introduced me to his dogs, Ruby and Scooby." },
-      { date: "2026-12-01", title: "Campaign started", text: "I met Steven this morning and promised to do what I can. The list of needs is up, and the tent has already been claimed." },
-    ],
-  },
-
-  // ---- Next person goes here, e.g. ----
-  // { id: "maria", name: "Maria", area: "...", campaignStarted: "...", ... },
-];
-
-</script>
+<script src="data.js"></script>
 <script>
   const $ = (s) => document.querySelector(s);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -274,13 +234,14 @@ const PEOPLE = [
 
   $("#siteName").textContent = SITE.title;
   $("#tagline").textContent = SITE.tagline;
-  $("#footer").innerHTML = `Organized with love by ${esc(SITE.organizer)} and friends &middot; Vancouver, WA`;
+  $("#footer").innerHTML = `Organized with love by ${esc(SITE.organizer)} and friends`;
 
   let filter = "All";
 
   function render(id) {
     const p = PEOPLE.find((x) => x.id === id) || PEOPLE[0];
     document.title = `${p.name} · ${SITE.title}`;
+    $("#lede").textContent = `Follow ${p.name}’s journey, one step at a time, from a torn tent toward a new start.`;
 
     // Neighbor picker (only when there is more than one person)
     $("#picker").innerHTML = PEOPLE.length > 1
@@ -305,7 +266,7 @@ const PEOPLE = [
         </div>
         <div class="info">
           <div class="meta">
-            <span>📍 <strong>${esc(p.area)}</strong></span>
+            ${p.area ? `<span>📍 <strong>${esc(p.area)}</strong></span>` : ""}
             <span>🗓 Campaign started <strong>${fmtDate(p.campaignStarted)}</strong></span>
             <span>Day <strong>${days}</strong></span>
           </div>
@@ -315,6 +276,36 @@ const PEOPLE = [
           <p class="intro">${esc(p.intro)}</p>
         </div>
       </article>
+
+      <section>
+        <div class="sec-head"><div><div class="kicker">About our journey</div><h3>How it began, what we believe, and our name</h3></div></div>
+        <div class="journey">
+          <div class="card">
+            <h4>How it started</h4>
+            <p>I had been living in this area for three or four months. Every day I passed the tents on my way, and every day I saw the people living there &ndash; but it never truly sank in.</p>
+            <p>One day, it did. I stopped and started talking to them. For years I had wanted to help everyone, and that feeling had kept me from starting at all.</p>
+            <p>Then I met Steven, at the very end of the row, quietly trying to fix his torn tent. &ldquo;Let&rsquo;s hope,&rdquo; he said. He asked for only a tent and a mattress. That day I understood: start with one person &ndash; the one right in front of you.</p>
+          </div>
+          <div class="card belief">
+            <h4>What we believe</h4>
+            <p>Many of us help in small ways and then move on. We believe in something different.</p>
+            <p><em>Take one person&rsquo;s hand, and hold it the way you would hold your own child&rsquo;s.</em></p>
+            <p>Walk with them, step by step, until they reach the place where you would want to see your own child. Then let them go, free, on their own journey &ndash; strong enough, one day, to hold someone else&rsquo;s hand.</p>
+          </div>
+          <div class="card why-name">
+            <h4>Why &ldquo;Seed of Hope&rdquo;?</h4>
+            <p>When I first met Steven, I wanted to help everyone at once. Then a thought took root in my heart: <em>don&rsquo;t try to carry everyone &ndash; take just one person, and help him grow so strong that one day he helps others grow too.</em></p>
+            <p>Steven is that first seed. A seed is planted, cared for, and grows &ndash; and one day it gives seeds of its own. That is our aim: Steven grows, stands on his own, and then helps the next person grow, who helps the next. One seed keeps the cycle going.</p>
+            <p>And the very first words he said to me, while fixing his torn tent, were &ldquo;Let&rsquo;s hope.&rdquo; A seed, and hope &ndash; that is our name.</p>
+            <p>It all began as a small winter drive among friends &ndash; Warm Winter 2026. Seed of Hope is where it is growing.</p>
+          </div>
+        </div>
+      </section>
+
+      ${p.goals ? `<section>
+        <div class="sec-head"><div><div class="kicker">The plan</div><h3>Our goals with ${esc(p.name)}</h3></div>${p.goalsNote ? `<p style="max-width:460px">${esc(p.goalsNote)}</p>` : ""}</div>
+        <ol class="road">${p.goals.map((g) => `<li class="${g.state || ""}">${g.state === "now" ? `<span class="tag">In progress</span>` : g.state === "done" ? `<span class="tag" style="color:var(--moss)">Done</span>` : ""}<h4>${esc(g.title)}</h4><p>${esc(g.text)}</p></li>`).join("")}</ol>
+      </section>` : ""}
 
       <section>
         <div class="sec-head"><div><div class="kicker">In his own words</div><h3>Watch ${esc(p.name)}&rsquo;s story</h3></div></div>
@@ -330,33 +321,34 @@ const PEOPLE = [
 
       <section>
         <div class="sec-head">
-          <div><div class="kicker">What ${esc(p.name)} needs</div><h3>Pick one piece of the gift</h3></div>
+          <div><div class="kicker">What ${esc(p.name)} needs</div><h3>What we are working on</h3></div>
           <div class="filters" id="filters">${types.map((t) => `<button class="${t === filter ? "on" : ""}">${esc(t)}</button>`).join("")}</div>
         </div>
         <div class="grid">
           ${p.needs.filter((n) => filter === "All" || n.type === filter).map((n) => `
-            <div class="need">
+            <div class="need${n.status === "removed" ? " removed" : ""}">
               <div class="top"><span class="type">${esc(n.type)}</span></div>
               <h4>${esc(n.item)}</h4>
               <p>${esc(n.detail)}</p>
-              <div class="bottom"><span class="price">${money(n.price)}</span>${n.link ?`<a class="buy" href="${esc(n.link)}" target="_blank" rel="noopener">View item →</a>` : ""}</div>
+              ${n.status === "removed" && n.why ? `<p class="why"><b>Why we removed it:</b> ${esc(n.why)}</p>` : ""}
             </div>`).join("")}
         </div>
-        <p class="note">${esc(p.name)} asked for only a tent and a mattress. The rest was added after seeing how cold it gets. Prices are before tax, and you can buy from any store you like.</p>
+        <p class="note">${esc(p.name)} asked for only a tent and a mattress. The rest was added after seeing how cold it gets.</p>
       </section>
 
       <section>
         <div class="help">
           <div class="kicker">How you can help</div>
-          <h3 style="font-size:30px">Four small steps</h3>
+          <h3 style="font-size:30px">Start with someone near you</h3>
           <ol class="steps">
-            <li>You already have the shared link. Open it and pick an item nobody has claimed yet.</li>
-            <li>Write your name next to it, or just write <b>Anonymous</b>.</li>
-            <li>Order it from the suggested link or any store you like.</li>
-            <li>Ship it to Dimpy, adding <b>(For ${esc(p.name)})</b> after her name.</li>
+            <li><b>Notice.</b> Look around your own neighborhood. There may be someone close by who needs a little warmth this winter.</li>
+            <li><b>Talk first.</b> Say hello, and ask what they really need. Often it is something simple.</li>
+            <li><b>Start small.</b> Choose one person and one need. A warm meal, a blanket or a pair of socks is a real beginning.</li>
+            <li><b>Bring friends in.</b> Share the story with people you trust. Many hands make it light.</li>
           </ol>
-    
-          <p class="note">The shipping address is in the shared list. No pressure at all. If you can help, wonderful; if not, that is completely okay too.</p>
+          <p style="margin:0 0 12px"><b>Want to help ${esc(p.name)} directly?</b> Send us an email and we will reply with what is still needed.</p>
+          <a class="cta" href="mailto:warmwinter2026@gmail.com?subject=${encodeURIComponent("I'd like to help " + p.name)}">Email warmwinter2026@gmail.com</a>
+          <p class="note">This page follows one person&rsquo;s journey, step by step. We hope it gives you ideas to do something for your own community.</p>
         </div>
       </section>
 
